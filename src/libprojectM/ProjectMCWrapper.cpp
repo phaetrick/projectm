@@ -3,6 +3,7 @@
 #include "Renderer/Platform/GladLoader.hpp"
 
 #include <projectM-4/projectM.h>
+#include <projectM-4/memory.h>
 
 #include <Logging.hpp>
 
@@ -46,14 +47,10 @@ libprojectM::projectMWrapper* handle_to_instance(projectm_handle instance)
 
 PROJECTM_EXPORT char* projectm_alloc_string(unsigned int length)
 {
-    try
-    {
-        return new char[length]{};
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
+    auto* pointer = static_cast<char*>(projectm_malloc(length ? length : 1));
+    if (pointer)
+        memset(pointer, 0, length);
+    return pointer;
 }
 
 PROJECTM_EXPORT char* projectm_alloc_string_from_std_string(const std::string& str)
@@ -68,7 +65,7 @@ PROJECTM_EXPORT char* projectm_alloc_string_from_std_string(const std::string& s
 
 void projectm_free_string(const char* str)
 {
-    delete[] str;
+    projectm_free(const_cast<char*>(str));
 }
 
 projectm_handle projectm_create()

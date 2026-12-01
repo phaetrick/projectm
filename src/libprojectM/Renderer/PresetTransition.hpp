@@ -2,8 +2,10 @@
 
 #include "Renderer/Mesh.hpp"
 #include "Renderer/Shader.hpp"
+#include "Renderer/TextureSamplerDescriptor.hpp"
 
 #include <Preset.hpp>
+#include <Memory.hpp>
 
 #include <glm/glm.hpp>
 
@@ -70,6 +72,7 @@ private:
                                                  "noisevol_hq",
                                                  "pw_noisevol_hq"}; //!< Names of noise textures to retrieve from TextureManager.
 
+    std::vector<TextureSamplerDescriptor, libprojectM::Allocator<TextureSamplerDescriptor>> m_noiseDescriptors; //!< Reused per-frame noise descriptors.
     Mesh m_mesh;                                                                                      //!< The mesh used to draw the transition effect.
     std::shared_ptr<Shader> m_transitionShader;                                                       //!< The compiled shader used for this transition.
     std::shared_ptr<Sampler> m_presetSampler{std::make_shared<Sampler>(GL_CLAMP_TO_EDGE, GL_LINEAR)}; //!< Sampler for preset textures. Uses bilinear interpolation and no repeat.

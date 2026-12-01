@@ -107,11 +107,11 @@ void PresetTransition::Draw(const Preset& oldPreset,
     newPreset.OutputTexture()->Bind(1, m_presetSampler);
 
     int textureUnit = 2;
-    std::vector<TextureSamplerDescriptor> noiseDescriptors(m_noiseTextureNames.size());
+    m_noiseDescriptors.resize(m_noiseTextureNames.size());
     for (const auto& noiseTextureName : m_noiseTextureNames)
     {
-        noiseDescriptors[textureUnit - 2] = context.textureManager->GetTexture(noiseTextureName);
-        noiseDescriptors[textureUnit - 2].Bind(textureUnit, *m_transitionShader);
+        m_noiseDescriptors[textureUnit - 2] = context.textureManager->GetTexture(noiseTextureName);
+        m_noiseDescriptors[textureUnit - 2].Bind(textureUnit, *m_transitionShader);
         textureUnit++;
     }
 
@@ -124,7 +124,7 @@ void PresetTransition::Draw(const Preset& oldPreset,
 
     for (int i = 2; i < textureUnit; i++)
     {
-        noiseDescriptors[i - 2].Unbind(textureUnit);
+        m_noiseDescriptors[i - 2].Unbind(textureUnit);
     }
 
     Mesh::Unbind();

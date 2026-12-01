@@ -9,6 +9,8 @@
 
 #include <vector>
 
+#include <Memory.hpp>
+
 namespace libprojectM {
 namespace MilkdropPreset {
 
@@ -72,7 +74,10 @@ private:
      * @param points A vector of points to be smoothed.
      * @param colors A vector of colors for the points.
      */
-    void SmoothWave(const std::vector<Renderer::Point>& points, const std::vector<Renderer::Color>& colors);
+    using PointList = std::vector<Renderer::Point, libprojectM::Allocator<Renderer::Point>>;
+    using ColorList = std::vector<Renderer::Color, libprojectM::Allocator<Renderer::Color>>;
+
+    void SmoothWave(const PointList& points, const ColorList& colors);
 
     int m_index{0}; //!< Custom waveform index in the preset.
     bool m_enabled{false}; //!< Render waveform if non-zero.
@@ -98,6 +103,8 @@ private:
     WaveformPerPointContext m_perPointContext; //!< Holds the code execution context for per-point expressions
 
     Renderer::Mesh m_mesh; //!< Points in this waveform.
+    PointList m_points;    //!< Reused per-frame point scratch.
+    ColorList m_colors;    //!< Reused per-frame color scratch.
 
     friend class WaveformPerFrameContext;
     friend class WaveformPerPointContext;

@@ -148,8 +148,8 @@ void CustomWaveform::Draw(const PerFrameContext& presetPerFrameContext)
         sampleDataR[sample] *= mult;
     }
 
-    std::vector<Renderer::Point> points(sampleCount);
-    std::vector<Renderer::Color> colors(sampleCount);
+    m_points.resize(sampleCount);
+    m_colors.resize(sampleCount);
 
     float const sampleMultiplicator = sampleCount > 1 ? 1.0f / static_cast<float>(sampleCount - 1) : 0.0f;
     for (int sample = 0; sample < sampleCount; sample++)
@@ -159,16 +159,16 @@ void CustomWaveform::Draw(const PerFrameContext& presetPerFrameContext)
 
         m_perPointContext.ExecutePerPointCode();
 
-        points[sample] = Renderer::Point(static_cast<float>((*m_perPointContext.x * 2.0 - 1.0) * m_presetState.renderContext.invAspectX),
-                                         static_cast<float>((*m_perPointContext.y * -2.0 + 1.0) * m_presetState.renderContext.invAspectY));
+        m_points[sample] = Renderer::Point(static_cast<float>((*m_perPointContext.x * 2.0 - 1.0) * m_presetState.renderContext.invAspectX),
+                                           static_cast<float>((*m_perPointContext.y * -2.0 + 1.0) * m_presetState.renderContext.invAspectY));
 
-        colors[sample] = Renderer::Color::Modulo(Renderer::Color(static_cast<float>(*m_perPointContext.r),
-                                                                 static_cast<float>(*m_perPointContext.g),
-                                                                 static_cast<float>(*m_perPointContext.b),
-                                                                 static_cast<float>(*m_perPointContext.a)));
+        m_colors[sample] = Renderer::Color::Modulo(Renderer::Color(static_cast<float>(*m_perPointContext.r),
+                                                                  static_cast<float>(*m_perPointContext.g),
+                                                                  static_cast<float>(*m_perPointContext.b),
+                                                                  static_cast<float>(*m_perPointContext.a)));
     }
 
-    SmoothWave(points, colors);
+    SmoothWave(m_points, m_colors);
 
 #ifndef USE_GLES
     glDisable(GL_LINE_SMOOTH);
@@ -272,7 +272,7 @@ void CustomWaveform::LoadPerPointEvaluationVariables(float sample, float value1,
     *m_perPointContext.a = *m_perFrameContext.a;
 }
 
-void CustomWaveform::SmoothWave(const std::vector<Renderer::Point>& points, const std::vector<Renderer::Color>& colors)
+void CustomWaveform::SmoothWave(const PointList& points, const ColorList& colors)
 {
     constexpr float c1{-0.15f};
     constexpr float c2{1.15f};

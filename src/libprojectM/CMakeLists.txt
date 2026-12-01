@@ -18,7 +18,9 @@ add_subdirectory(UserSprites)
 add_library(projectM_main OBJECT
         "${PROJECTM_EXPORT_HEADER}"
         Logging.cpp
+        Memory.cpp
         Logging.hpp
+        Memory.hpp
         Preset.hpp
         PresetFactory.cpp
         PresetFactory.hpp

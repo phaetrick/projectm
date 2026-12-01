@@ -28,6 +28,8 @@
 
 #include "projectM-4/types.h"
 
+#include <stddef.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -54,6 +56,27 @@ PROJECTM_EXPORT char* projectm_alloc_string(unsigned int length);
  * @since 4.0.0
  */
 PROJECTM_EXPORT void projectm_free_string(const char* str);
+
+/** Allocation callbacks used by projectM's C API and pooled internal buffers. */
+typedef void* (*projectm_malloc_fn)(size_t size);
+typedef void* (*projectm_realloc_fn)(void* ptr, size_t size);
+typedef void (*projectm_free_fn)(void* ptr);
+
+/**
+ * @brief Installs custom memory allocation functions.
+ *
+ * The callbacks must be thread-safe and remain valid until replaced. They are
+ * also forwarded to projectM-eval. Passing NULL for all callbacks restores the
+ * system allocator.
+ */
+PROJECTM_EXPORT void projectm_set_memory_functions(projectm_malloc_fn malloc_fn,
+                                                   projectm_realloc_fn realloc_fn,
+                                                   projectm_free_fn free_fn);
+
+PROJECTM_EXPORT void* projectm_malloc(size_t size);
+PROJECTM_EXPORT void* projectm_calloc(size_t count, size_t size);
+PROJECTM_EXPORT void* projectm_realloc(void* ptr, size_t size);
+PROJECTM_EXPORT void projectm_free(void* ptr);
 
 #ifdef __cplusplus
 } // extern "C"
