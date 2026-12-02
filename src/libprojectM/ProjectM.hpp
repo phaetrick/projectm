@@ -321,6 +321,7 @@ private:
     uint32_t m_windowWidth{0};       //!< EvaluateFrameData window width. If 0, nothing is rendered.
     uint32_t m_windowHeight{0};      //!< EvaluateFrameData window height. If 0, nothing is rendered.
     int m_targetColorBits{8};        //!< Bits per color channel of the framebuffer drawn to in the last frame
+    uint32_t m_colorBitsFramebuffer{0xffffffffU}; //!< Target FBO the bits were queried from.
     double m_presetDuration{30.0};   //!< Preset duration in seconds.
     double m_softCutDuration{3.0};   //!< Soft cut transition time.
     double m_hardCutDuration{20.0};  //!< Time after which a hard cut can happen at the earliest.

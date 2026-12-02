@@ -29,8 +29,15 @@ auto TransitionShaderManager::RandomTransition() -> std::shared_ptr<Shader>
 auto TransitionShaderManager::CompileTransitionShader(const std::string& shaderBodyCode) -> std::shared_ptr<Shader>
 {
 #ifdef USE_GLES
-    // GLES also requires a precision specifier for variables and 3D samplers
-    constexpr char versionHeader[] = "#version 300 es\n\nprecision mediump float;\nprecision mediump sampler3D;\n";
+    // The transition shaders mix two preset textures and feed wide random
+    // values through sin()/mod(). mediump/lowp (fp16) overflows or loses the
+    // values on mobile GPUs, producing black regions and banding.
+    constexpr char versionHeader[] =
+        "#version 300 es\n\n"
+        "precision highp float;\n"
+        "precision highp int;\n"
+        "precision highp sampler2D;\n"
+        "precision highp sampler3D;\n";
 #else
     constexpr char versionHeader[] = "#version 330\n\n";
 #endif

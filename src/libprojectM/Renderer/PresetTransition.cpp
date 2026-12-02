@@ -28,7 +28,8 @@ PresetTransition::PresetTransition(const std::shared_ptr<Shader>& transitionShad
     m_mesh.Update();
 
     std::mt19937 rand32(m_randomDevice());
-    m_staticRandomValues = {rand32(), rand32(), rand32(), rand32()};
+    auto smallRandom = [&rand32] { return static_cast<int>(rand32() % 10000); };
+    m_staticRandomValues = {smallRandom(), smallRandom(), smallRandom(), smallRandom()};
 }
 
 auto PresetTransition::IsDone(double currentFrameTime) const -> bool
@@ -87,10 +88,11 @@ void PresetTransition::Draw(const Preset& oldPreset,
 
     m_transitionShader->SetUniformInt4("iRandStatic", m_staticRandomValues);
 
-    m_transitionShader->SetUniformInt4("iRandFrame", {rand32(),
-                                                      rand32(),
-                                                      rand32(),
-                                                      rand32()});
+    auto frameRandom = [&rand32] { return static_cast<int>(rand32() % 10000); };
+    m_transitionShader->SetUniformInt4("iRandFrame", {frameRandom(),
+                                                      frameRandom(),
+                                                      frameRandom(),
+                                                      frameRandom()});
 
     m_transitionShader->SetUniformFloat3("iBeatValues", {audioData.bass,
                                                          audioData.mid,
