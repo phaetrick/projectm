@@ -16,11 +16,14 @@ CustomShape::CustomShape(PresetState& presetState)
     , m_presetState(presetState)
     , m_perFrameContext(presetState.globalMemory, &presetState.globalRegisters)
 {
-    m_outlineMesh.SetVertexCount(100);
-    m_outlineMesh.SetRenderPrimitiveType(Renderer::Mesh::PrimitiveType::LineLoop);
+    // Avoid GL_LINE_LOOP/GL_TRIANGLE_FAN: ANGLE's Metal backend emulates them
+    // with a pooled index buffer and synchronizes with the GPU on every draw,
+    // which is catastrophic for presets with many shape instances.
+    m_outlineMesh.SetVertexCount(101);
+    m_outlineMesh.SetRenderPrimitiveType(Renderer::Mesh::PrimitiveType::LineStrip);
 
     m_fillMesh.SetVertexCount(102);
-    m_fillMesh.SetRenderPrimitiveType(Renderer::Mesh::PrimitiveType::TriangleFan);
+    m_fillMesh.SetRenderPrimitiveType(Renderer::Mesh::PrimitiveType::Triangles);
 
     m_perFrameContext.RegisterBuiltinVariables();
 }
@@ -200,8 +203,14 @@ void CustomShape::Draw()
             shader->SetUniformMat4x4("vertex_transformation", PresetState::orthogonalProjection);
         }
 
-        m_fillMesh.Indices().Resize(sides + 2);
-        m_fillMesh.Indices().MakeContinuous();
+        auto& fillIndices = m_fillMesh.Indices().Get();
+        fillIndices.resize(static_cast<size_t>(sides) * 3);
+        for (int i = 0; i < sides; ++i)
+        {
+            fillIndices[static_cast<size_t>(i) * 3] = 0;
+            fillIndices[static_cast<size_t>(i) * 3 + 1] = static_cast<uint32_t>(i + 1);
+            fillIndices[static_cast<size_t>(i) * 3 + 2] = static_cast<uint32_t>((i + 1) % sides + 1);
+        }
         m_fillMesh.Update();
         m_fillMesh.Draw();
 
@@ -210,15 +219,16 @@ void CustomShape::Draw()
 
         if (*m_perFrameContext.border_a > 0.0001f)
         {
-            m_outlineMesh.Indices().Resize(sides);
-            m_outlineMesh.Indices().MakeContinuous();
-
             auto& points = m_outlineMesh.Vertices();
 
             for (int i = 0; i < sides; i++)
             {
                 points[i] = m_fillMesh.Vertex(i + 1);
             }
+            points[sides] = points[0];
+
+            m_outlineMesh.Indices().Resize(sides + 1);
+            m_outlineMesh.Indices().MakeContinuous();
 
             auto shader = m_presetState.untexturedShader.lock();
             shader->Bind();
