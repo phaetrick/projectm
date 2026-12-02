@@ -72,10 +72,14 @@ void Waveform::Draw(const PerFrameContext& presetPerFrameContext)
         const auto incrementX = 2.0f / static_cast<float>(m_presetState.renderContext.viewportSizeX);
         const auto incrementY = 2.0f / static_cast<float>(m_presetState.renderContext.viewportSizeY);
 
+        // Close loops explicitly instead of using GL_LINE_LOOP: ANGLE/Metal
+        // emulates line loops with a GPU synchronization on every draw.
+        const bool closeLoop = !m_presetState.waveDots && m_waveformMath->IsLoop();
+        if (closeLoop)
+            smoothedWave.push_back(smoothedWave.front());
+
         m_waveMesh.SetRenderPrimitiveType(m_presetState.waveDots
                                               ? Renderer::Mesh::PrimitiveType::Points
-                                          : m_waveformMath->IsLoop()
-                                              ? Renderer::Mesh::PrimitiveType::LineLoop
                                               : Renderer::Mesh::PrimitiveType::LineStrip);
 
         // If thick outline is used, draw the shape four times with slight offsets
